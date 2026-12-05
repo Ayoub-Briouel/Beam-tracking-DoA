@@ -10,10 +10,10 @@ Open each notebook in Google Colab and run all cells. CPU works for the data pre
 
 | Notebook | What it does | Check at the end |
 | --- | --- | --- |
-| [1. Prepare single-source data](notebooks/Figure9_step1.ipynb) | Read 75 recordings, split the frames, apply five angular offsets, and run MUSIC. | 1,249 test frames produce 6,245 examples. |
-| [2. Build two-source mixtures](notebooks/Figure9_step2_mixtures.ipynb) | Mix pairs of IQ signals and check which split each parent frame came from. | 12,600 training mixtures and 6,300 validation mixtures. |
-| [3. Train FC and CNN](notebooks/Figure9_step3_fc_cnn.ipynb) | Train each model for 40 epochs, change the loss weights, and train for 10 more. | Both models produce predictions for the same single-source test examples. |
-| [4. Fit SVR and compare](notebooks/Figure9_step4_SVR.ipynb) | Fit SVR on 36,160 single-source training examples and match predictions by recording, frame, and angle offset. | A four-method error plot, predictions CSV, and metrics CSV. |
+| [1. Prepare single-source data](notebooks/Figure9_step1.ipynb) · [Open in Colab](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/figure9/notebooks/Figure9_step1.ipynb) | Read 75 recordings, split the frames, apply five angular offsets, and run MUSIC. | 1,249 test frames produce 6,245 examples. |
+| [2. Build two-source mixtures](notebooks/Figure9_step2_mixtures.ipynb) · [Open in Colab](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/figure9/notebooks/Figure9_step2_mixtures.ipynb) | Mix pairs of IQ signals and check which split each parent frame came from. | 12,600 training mixtures and 6,300 validation mixtures. |
+| [3. Train FC and CNN](notebooks/Figure9_step3_fc_cnn.ipynb) · [Open in Colab](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/figure9/notebooks/Figure9_step3_fc_cnn.ipynb) | Train each model for 40 epochs, change the loss weights, and train for 10 more. | Both models produce predictions for the same single-source test examples. |
+| [4. Fit SVR and compare](notebooks/Figure9_step4_SVR.ipynb) · [Open in Colab](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/figure9/notebooks/Figure9_step4_SVR.ipynb) | Fit SVR on 36,160 single-source training examples and match predictions by recording, frame, and angle offset. | A four-method error plot, predictions CSV, and metrics CSV. |
 
 ## 3. Find the outputs
 

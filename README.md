@@ -1,19 +1,34 @@
-# Beam Tracking — Estimating Angle of Arrival with DeepAoANet
+# Beam Tracking with DeepAoANet
 
-I used recordings from a four-antenna KerberosSDR receiver to answer a question from the DeepAoANet paper: how accurately can we estimate the direction of a single LoRa transmitter? I rebuilt the comparison in Figure 9 and tested four methods on the same signals.
+How accurately can four antennas estimate the direction of a single LoRa transmitter? I reconstructed Figure 9 of the DeepAoANet paper using the authors’ KerberosSDR recordings. The fully connected network had the lowest average error in my run: **3.42°** across 6,245 test examples.
 
-The recordings and original algorithms come from Dai et al. My contribution was reconstructing the benchmark in Colab, checking the data split, and investigating where my results differed from the paper. [Paper](https://doi.org/10.1109/ACCESS.2021.3140146) · [Authors’ code](https://github.com/zdai257/DeepAoANet)
+[Run the notebooks in Colab](figure9/README.md) · [Read the results](figure9/reports/Figure9_results.md) · [Download the metrics](figure9/reports/test_metrics.csv)
 
-## 1. Experiment
+## How the experiment works
 
-I started with 75 ROS bag recordings from five sessions. Each frame contains complex samples from four antenna channels. I used their covariance to capture how the signals vary together across antennas, then compared two neural networks, support vector regression (SVR), and MUSIC. Each method produced an angle in degrees.
+1. **Recordings.** The authors captured radio signals with four antennas. I used 75 recordings from five sessions. The angle in each recording’s filename gives the direction of the transmitter.
+2. **Estimation.** I split each frame into eight windows and calculated how the antenna signals varied together. I compared two neural networks, support vector regression, and the MUSIC direction-finding algorithm.
+3. **Scoring.** Each method estimated an angle for the same test examples. I measured the absolute difference between that estimate and the labeled angle, in degrees.
 
-## 2. Results
+## What I found
 
-![Angle estimation errors for four methods and FC accuracy at five angular offsets](figure9/reports/figure9_reconstruction_and_offset_accuracy.png)
+| Method | Mean absolute error |
+| --- | ---: |
+| Fully connected network (FC) | 3.42° |
+| Convolutional neural network (CNN) | 4.12° |
+| Support vector regression (SVR) | 4.56° |
+| MUSIC | 32.60° |
 
-The fully connected network (FC) had the lowest mean absolute error at **3.42°**, followed by CNN at **4.12°**, SVR at **4.56°**, and MUSIC at **32.60°**. The paper reports roughly 80% of neural-network estimates within 2.5°. My FC model reached **47.69%** across all 6,245 test examples. The right panel shows where it struggled most: adding a synthetic shift of four degrees in either direction brought accuracy down to about 20%. [Full results](figure9/reports/Figure9_results.md)
+![Left: fraction of test examples within each error threshold. Right: FC accuracy at each synthetic angular shift.](figure9/reports/figure9_reconstruction_and_offset_accuracy.png)
 
-## 3. Run the experiment
+The paper reports roughly 80% of neural-network estimates within 2.5°. My FC model reached **47.69%** overall. The right panel shows why the overall number matters: FC reached 82.71% at zero angular shift and about 20% at either four-degree shift.
 
-The four Colab notebooks are in run order. The setup guide covers the dataset, Drive paths, checkpoints, and expected output from each step. [Colab setup and notebooks](figure9/README.md)
+## Repository guide
+
+| Location | What you’ll find |
+| --- | --- |
+| [Colab guide](figure9/README.md) | Dataset setup, notebook order, and expected outputs |
+| [Notebooks](figure9/notebooks/) | Data preparation, training, and evaluation code |
+| [Reports](figure9/reports/) | Results, metrics CSV, and the figure in PNG and PDF |
+
+The recordings and original methods come from Dai et al. I reconstructed the benchmark and checked how the synthetic angular shifts affected the estimates. [Paper](https://doi.org/10.1109/ACCESS.2021.3140146) · [Authors’ code](https://github.com/zdai257/DeepAoANet)
