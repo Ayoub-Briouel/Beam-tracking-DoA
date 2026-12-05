@@ -51,3 +51,17 @@ Holding out the recording increased FC error on all 75 recordings. FC still had 
 The Figure 9 reconstruction above includes five offsets per measured frame and gives 47.69% FC accuracy within 2.5° across 6,245 examples. The 82.71% result describes only the zero-offset subset from familiar recordings. The holdouts measure how accuracy changes when training and test data come from different recordings or sessions.
 
 [Threshold results (CSV)](holdout_summary.csv) · [Training-size control (CSV)](training_size_control.csv) · [Reproduce the holdout analysis](../holdouts/README.md)
+
+## Sensitivity to added noise
+
+How much does the frozen FC model depend on the noise level it saw during training? I replayed 1,249 zero-offset frames from 75 familiar recordings. For each frame I drew complex noise three times and scaled each draw to seven power ratios. FC and MUSIC received identical IQ at each setting. The horizontal axis measures recorded IQ power divided by injected noise power. The recordings already include ambient noise, so their absolute signal-to-noise ratio is unknown.
+
+![FC and MUSIC mean absolute error across seven levels of injected noise](noise_sweep/noise_sweep.png)
+
+At the 0 dB training setting, FC averaged 2.09° absolute error and placed 82.36% of estimates within 2.5° across the three draws. The original draw reproduced the saved baseline on all 1,249 frames. At +5 dB, where the injected noise had about one-third as much power, FC error rose to 51.74°. MUSIC averaged 32.46° to 32.63° across the seven settings. FC had lower average error only at 0 dB.
+
+![Median FC angle at each nominal bearing and average errors for three noise draws](noise_sweep/fc_noise_diagnostic.png)
+
+At +30 dB the median FC prediction was +73.76°, close to the +74° output limit, and 87.64% of predictions were at or above +70°. At −10 dB the median shifted to −41.03°. The three draws gave similar mean errors at every level. These measurements describe a frozen model on familiar recordings; they leave the feature-level cause of saturation open.
+
+[Full metrics](noise_sweep/summary.csv) · [Results by seed](noise_sweep/by_seed.csv) · [Sweep configuration](noise_sweep/config.json) · [Run the sweep](../notebooks/Noise_sweep.ipynb)

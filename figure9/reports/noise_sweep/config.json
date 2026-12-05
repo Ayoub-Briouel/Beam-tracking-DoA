@@ -1,0 +1,22 @@
+{
+  "levels_db": [
+    -10,
+    -5,
+    0,
+    5,
+    10,
+    20,
+    30
+  ],
+  "seeds": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "ratio": "recorded IQ power / added complex noise power",
+  "offset_deg": 0,
+  "spacing": 0.579072,
+  "model_sha256": "542edc30b44319022542653993767abb39b7db4194d9b7bbb07759ace24d2d1f",
+  "scaler_sha256": "06b5e41cd05ec38091d6890363b3eb7a7167e88e8b21f0d97943244a44e00f59",
+  "reference_sha256": "df6d8c0a69f541d987c101b66d4b8bacc79a4bd37a54674e9e1e81755b8e2d30"
+}

@@ -14,4 +14,6 @@ The full training and matched evaluations ran in Colab. A consolidated training 
 
 [CPU verification, inference and holdout instructions](figure9/holdouts/README.md) · [Figure 9 results](figure9/reports/Figure9_results.md) · [Two-source results](two_source/README.md) · [Defense slides](defense/DeepAoANet_results.pdf)
 
-Future work from the handover includes a noise-level sweep, transfer to the DeepMIMO ASU Campus scenario and a validated interactive demonstration.
+The [added-noise sweep](figure9/reports/Figure9_results.md#sensitivity-to-added-noise) is complete across seven ratios and three noise draws.
+
+Future work from the handover includes transfer to the DeepMIMO ASU Campus scenario and a validated interactive demonstration.
