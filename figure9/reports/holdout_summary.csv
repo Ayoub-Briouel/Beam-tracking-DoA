@@ -1,0 +1,5 @@
+method,frames,hits,frame_pct,session_pct,session_mae_deg
+FC · familiar recording,1249,1033,82.71,83.20,2.13
+FC · unseen recording,1249,155,12.41,11.86,19.86
+FC · unseen session,1249,100,8.01,8.25,39.07
+MUSIC,1249,60,4.80,4.85,32.12

@@ -1,0 +1,6 @@
+session,frames,full_with_mae,held_out_mae,matched_size_with_mae,improvement_deg
+data_0107,289,2.76,31.78,2.28,29.51
+data_0207,228,1.58,39.90,0.86,39.04
+data_1407,259,2.82,39.51,1.74,37.77
+data_1606,280,1.27,54.43,2.88,51.55
+data_1607,193,2.21,29.70,1.83,27.87

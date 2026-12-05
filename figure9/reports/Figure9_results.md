@@ -49,3 +49,5 @@ In the familiar-recording condition, FC trained on other frames from the same re
 Holding out the recording increased FC error on all 75 recordings. FC still had lower mean absolute error than MUSIC on 53 of those 75. A separate training-size control replaced other-session training frames with target-session frames at matching angles. Across the five sessions, this reduced FC error from 39.07° to 1.92° on the same test frames.
 
 The Figure 9 reconstruction above includes five offsets per measured frame and gives 47.69% FC accuracy within 2.5° across 6,245 examples. The 82.71% result describes only the zero-offset subset from familiar recordings. The holdouts measure how accuracy changes when training and test data come from different recordings or sessions.
+
+[Threshold results (CSV)](holdout_summary.csv) · [Training-size control (CSV)](training_size_control.csv) · [Reproduce the holdout analysis](../holdouts/README.md)

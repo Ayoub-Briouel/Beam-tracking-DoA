@@ -36,3 +36,9 @@ I also tested the trained networks on 6,300 synthetic mixtures made from 360 hel
 | [Reports](figure9/reports/) | Results, metrics CSV, and the figure in PNG and PDF |
 
 The recordings and original methods come from Dai et al. I reconstructed the benchmark and checked how the synthetic angular shifts affected the estimates. [Paper](https://doi.org/10.1109/ACCESS.2021.3140146) · [Authors’ code](https://github.com/zdai257/DeepAoANet)
+
+## Recording holdouts and defense
+
+The independent MUSIC check runs on CPU. The holdout guide also gives commands to rebuild the FC comparisons and score a saved checkpoint. [Verification and reproduction guide](figure9/holdouts/README.md) · [Experimental status](PROJECT_PROGRESS.md) · [File map](FILE_MAP.md)
+
+[Defense slides (PowerPoint)](defense/DeepAoANet_results.pptx) · [Offline PDF](defense/DeepAoANet_results.pdf)
