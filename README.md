@@ -23,6 +23,10 @@ How accurately can four antennas estimate the direction of a single LoRa transmi
 
 The paper reports roughly 80% of neural-network estimates within 2.5°. My FC model reached **47.69%** overall. The right panel shows why the overall number matters: FC reached 82.71% at zero angular shift and about 20% at either four-degree shift.
 
+## Two-source evaluation
+
+I also tested the trained networks on 6,300 synthetic mixtures made from 360 held-out frames. FC correctly detected two sources in 94.76% of mixtures. It detected two and estimated both angles within 2.5° in 7.38%. [Two-source results and scoring code](two_source/README.md)
+
 ## Repository guide
 
 | Location | What you’ll find |
