@@ -40,6 +40,10 @@ How much does FC accuracy depend on which recordings it sees during training? I 
 
 Accuracy counts each test frame once. Mean absolute error gives each of the five sessions equal weight.
 
+![Cumulative fraction of the 1,249 zero-offset test frames within each angle error threshold for FC and MUSIC](matched_error_cdf.png)
+
+The vertical line marks the 2.5° threshold used in the table.
+
 In the familiar-recording condition, FC trained on other frames from the same recordings. For the recording holdout, each fold excluded three complete recordings per session, including mixtures derived from those recordings. FC could still learn from other angles in the same session and from recordings of the target angle in other sessions. For the session holdout, the entire target session was excluded.
 
 Holding out the recording increased FC error on all 75 recordings. FC still had lower mean absolute error than MUSIC on 53 of those 75. A separate training-size control replaced other-session training frames with target-session frames at matching angles. Across the five sessions, this reduced FC error from 39.07° to 1.92° on the same test frames.
