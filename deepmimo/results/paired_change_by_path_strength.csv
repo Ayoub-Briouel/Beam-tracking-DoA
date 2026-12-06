@@ -1,0 +1,3 @@
+additional_path_group,receivers,music_receivers_with_new_miss,music_new_misses_across_draws,music_mean_error_change_deg,fc_mean_error_change_deg
+More than 10 dB below LoS,50,4,12,0.755765467714352,-1.99818638414187
+Within 10 dB of LoS or stronger,50,12,36,1.1029618457808636,1.4962435311047546

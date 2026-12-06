@@ -10,3 +10,4 @@
 | [Reports](figure9/reports/) | Figure 9, holdout CDF, original test metrics, threshold summary and size-control results. |
 | [Two-source evaluation](two_source/) | Held-out mixture predictions, scorer, metrics and figures. |
 | [Defense materials](defense/) | Ten-slide 16:9 presentation with speaker notes and an offline PDF. |
+| [DeepMIMO campus evaluation](deepmimo/README.md) | Angle audit, 100-position comparison, paired predictions and verified MUSIC spectra. |

@@ -42,3 +42,9 @@ The recordings and original methods come from Dai et al. I reconstructed the ben
 The independent MUSIC check runs on CPU. The holdout guide also gives commands to rebuild the FC comparisons and score a saved checkpoint. [Verification and reproduction guide](figure9/holdouts/README.md) · [Experimental status](PROJECT_PROGRESS.md) · [File map](FILE_MAP.md)
 
 [Defense slides (PowerPoint)](defense/DeepAoANet_results.pptx) · [Offline PDF](defense/DeepAoANet_results.pdf)
+
+## ASU Campus and project conclusion
+
+FC achieved 47.69% within 2.5° on the full Figure 9 reconstruction. On matched zero-offset frames, accuracy fell from 82.71% on familiar recordings to 12.41% on unseen recordings and 8.01% on unseen sessions. The added-noise sweep also showed a sharp dependence on the training noise ratio.
+
+In the 100-position simulated campus test at 0 dB, MUSIC reached 100% within 2.5° with a direct path and 84% with multipath. Frozen FC reached 3.0% and 6.3% respectively. Together, the measured-data and campus tests show how much this FC checkpoint’s accuracy depends on the evaluation conditions. [ASU Campus results and spectrum replay](deepmimo/README.md)

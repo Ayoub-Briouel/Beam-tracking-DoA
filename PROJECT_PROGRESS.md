@@ -16,4 +16,8 @@ The full training and matched evaluations ran in Colab. A consolidated training 
 
 The [added-noise sweep](figure9/reports/Figure9_results.md#sensitivity-to-added-noise) is complete across seven ratios and three noise draws.
 
-Future work from the handover includes transfer to the DeepMIMO ASU Campus scenario and a validated interactive demonstration.
+The personal Drive migration was verified in Colab. All 75 raw bags extracted successfully, the report reproduced the published hit counts, and FC and CNN both loaded with the saved scaler. The two project ZIPs accounted for all 512 entries, including a regenerated PDF retained alongside its backup version.
+
+The [DeepMIMO ASU Campus evaluation](deepmimo/README.md) is complete for the 100-position direct-path and coherent multipath benchmark. It includes the angle audit, frozen FC comparison, path-strength diagnostic and a three-receiver spectrum replay verified against the saved predictions.
+
+Next deliverable is an interactive demo using the verified spectrum replay. Campus-specific FC adaptation is a possible follow-up experiment.
