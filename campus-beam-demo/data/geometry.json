@@ -1,0 +1,17 @@
+{
+  "scenario": "asu_campus_3p5",
+  "tx_set": 1,
+  "tx_index": 0,
+  "rx_set": 0,
+  "tx": [166.0, 104.0, 22.0],
+  "receivers": {
+    "98924": [58.44889831542969, 79.83080291748047, 1.5],
+    "103273": [-113.5510025024414, 90.83080291748047, 1.5],
+    "120782": [133.44900512695312, 132.83099365234375, 1.5]
+  },
+  "array_elements": 4,
+  "spacing_wavelengths": 0.579072,
+  "broadside_global_deg": -179.33458,
+  "frequency_ghz": 3.5,
+  "source": "DeepMIMO tx_pos_t001_tx000_r000.mat and rx_pos_t001_tx000_r000.mat; array configuration from repository deepmimo/README.md"
+}

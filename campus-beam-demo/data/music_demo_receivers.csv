@@ -1,0 +1,4 @@
+case,receiver_index,music_change_deg,fc_change_deg,new_misses,strongest_additional_db_rel_direct,music_missed_at_least_once,additional_path_group
+"Stronger additional path, MUSIC miss",98924,4.000000000000001,0.505766550699871,3,-5.284400939941406,True,Within 10 dB of LoS or stronger
+"Weaker additional path, MUSIC miss",120782,3.0000000000000004,-24.763999938964844,3,-11.438201904296877,True,More than 10 dB below LoS
+"Stronger additional path, MUSIC within 2.5°",103273,1.9474603953634997,13.058553059895834,0,-1.5727005004882812,False,Within 10 dB of LoS or stronger

@@ -26,8 +26,8 @@ All six illustrated peaks reproduced the saved benchmark. The dashed line marks 
 
 [Paired predictions](results/paired_predictions.csv) · [Summary](results/summary.csv) · [Path-strength groups](results/paired_change_by_path_strength.csv) · [Peak checks](results/music_demo_peak_check.csv) · [Figure PDF](results/music_demo_spectra.pdf)
 
-## Scope and next step
+## Scope and subsequent experiments
 
 This is a ray-traced, narrowband transfer test for one base station, one virtual array and an angle-balanced sample of positions with a direct path. MUSIC tracked that path well under the simulated assumptions. Frozen FC already made large errors in the direct-only case, and matching the training noise ratio recovered only part of its accuracy. These results support testing campus adaptation with a geographic holdout if the project continues into model development.
 
-The next deliverable is a small interactive demo that uses the three verified examples, switches between the direct-only and multipath channels, and displays the saved MUSIC spectrum, reference angle and peak error. The complete Colab run artifacts are under `MyDrive/Beam_Tracking/deepmimo`. The repository includes the exported results and static demo figure.
+The [3D demo](../campus-beam-demo/README.md) replays all three examples with their saved spectra, reference angles and errors. The [adaptation study](adaptation/README.md) uses the same test positions with a reconstructed covariance simulator, retrained FC and learned corrections. Its matched scan spans ±50°. This page documents the earlier ±55° waveform benchmark.

@@ -11,3 +11,6 @@
 | [Two-source evaluation](two_source/) | Held-out mixture predictions, scorer, metrics and figures. |
 | [Defense materials](defense/) | Ten-slide 16:9 presentation with speaker notes and an offline PDF. |
 | [DeepMIMO campus evaluation](deepmimo/README.md) | Angle audit, 100-position comparison, paired predictions and verified MUSIC spectra. |
+| [Campus adaptation](deepmimo/adaptation/README.md) | Colab workflow, model comparisons, paired predictions, spatial bootstrap and figures. |
+| [Campus Beam Lab](campus-beam-demo/README.md) | Offline 3D demo, three receiver replays, live estimators and signal budget. |
+| [French progress slides](defense/progress-fr/) | Editable PowerPoint and PDF through the initial campus benchmark. |

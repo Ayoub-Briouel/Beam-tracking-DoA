@@ -1,0 +1,21 @@
+{
+  "fc_folder": "../normalization",
+  "scan_deg": [
+    -50,
+    50,
+    1
+  ],
+  "selection": "angle-balanced validation multipath MAE",
+  "training_examples": 72822,
+  "validation_examples": 14442,
+  "test_receivers": 100,
+  "features": [
+    "MUSIC peak",
+    "sub-bin offset",
+    "peak deficit",
+    "aligned eigenvector real x4",
+    "aligned eigenvector imaginary x4",
+    "FC minus MUSIC",
+    "FC head difference"
+  ]
+}

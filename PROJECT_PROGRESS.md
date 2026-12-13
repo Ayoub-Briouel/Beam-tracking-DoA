@@ -20,4 +20,10 @@ The personal Drive migration was verified in Colab. All 75 raw bags extracted su
 
 The [DeepMIMO ASU Campus evaluation](deepmimo/README.md) is complete for the 100-position direct-path and coherent multipath benchmark. It includes the angle audit, frozen FC comparison, path-strength diagnostic and a three-receiver spectrum replay verified against the saved predictions.
 
-Next deliverable is an interactive demo using the verified spectrum replay. Campus-specific FC adaptation is a possible follow-up experiment.
+## Campus adaptation and demonstration
+
+We retrained the FC network, tested covariance centering and fitted a residual correction to a one-source MUSIC scan. At 0 dB in multipath, MUSIC reached 84.00%, normalized FC 75.00% and Hybrid 96.33% within ±2.5°. The correction without FC inputs also reached 96.33%. [Methods, validation and results](deepmimo/adaptation/README.md)
+
+The [offline demo](campus-beam-demo/README.md) now covers all three verified receivers, two channels and three estimators. Live mode uses a synthetic channel, local inference and a downlink budget. The [French progress presentation](defense/progress-fr/Bilan_avancement_Ayoub_Briouel_Hind_Oufqir.pdf) documents the earlier work through the initial campus benchmark.
+
+Remaining questions include transfer to a new site, performance on measured moving links and interference among simultaneous users. The current live simulation assigns an independent pilot to each phone.

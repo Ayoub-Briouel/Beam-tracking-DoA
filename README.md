@@ -1,4 +1,41 @@
-# Beam Tracking with DeepAoANet
+# Beam tracking with MUSIC and DeepAoANet
+
+**Ayoub Briouel and Hind Oufqir**
+
+We use four antenna elements to estimate the direction of a transmitter, then steer a beam and evaluate its pointing error. The project covers recorded LoRa signals, a ray-traced DeepMIMO campus benchmark, and an offline 3D demonstration.
+
+[Run the 3D demo](campus-beam-demo/README.md) · [Campus experiments](deepmimo/adaptation/README.md) · [Colab notebook](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/deepmimo/adaptation/Campus_adaptation.ipynb) · [French progress slides](defense/progress-fr/Bilan_avancement_Ayoub_Briouel_Hind_Oufqir.pdf)
+
+## Run the demo
+
+From the repository root, run the following with Python 3.10 or newer.
+
+```sh
+python campus-beam-demo/app.py --check
+python campus-beam-demo/app.py
+```
+
+Open [Campus Beam Lab](http://127.0.0.1:8010/) in a WebGL browser. The demo bundles Three.js and the trained inference files. On Windows you can also double-click `campus-beam-demo/start.cmd`.
+
+- **Experiment** replays three fixed campus receivers at 0 dB. Select Phone 3 and switch from direct to multipath. MUSIC moves from −37° to −34° while the reference stays at −37.41°. Hybrid estimates −36.07° in multipath.
+- **Live tracking** simulates independent pilot signals for up to four draggable phones. Press 1 for MUSIC, 2 for normalized DeepAoANet or 3 for Hybrid. The simulated downlink drops below 5 dB SNR and reconnects at 6 dB within the service sector.
+
+## Campus results with reflections
+
+The test covers 100 held-out receiver positions, three noise draws and three SNR levels (−5, 0 and +5 dB). Each method processed the same 900 multipath observations.
+
+| Method | Within ±2.5° | Mean absolute error | RMSE |
+| --- | ---: | ---: | ---: |
+| MUSIC, 1° grid | 84.11% | 1.181° | 1.580° |
+| Normalized DeepAoANet FC | 74.67% | 1.956° | 2.466° |
+| Hybrid | 96.11% | 0.829° | 1.193° |
+| Learned correction without FC inputs | 96.11% | 0.836° | 1.189° |
+
+The hybrid improved accuracy by 12 percentage points over grid MUSIC. Removing the neural inputs gave the same accuracy, so this experiment leaves the additional contribution of FC uncertain. [Paired predictions](deepmimo/adaptation/hybrid/paired.csv) · [Spatial uncertainty estimates](deepmimo/adaptation/hybrid/block_bootstrap.csv)
+
+![Accuracy and angular error across three SNR levels](deepmimo/adaptation/hybrid/multipath.png)
+
+## Original RF study
 
 How accurately can four antennas estimate the direction of a single LoRa transmitter? I reconstructed Figure 9 of the DeepAoANet paper using the authors’ KerberosSDR recordings. The fully connected network had the lowest average error in my run: **3.42°** across 6,245 test examples.
 
@@ -43,7 +80,7 @@ The independent MUSIC check runs on CPU. The holdout guide also gives commands t
 
 [Defense slides (PowerPoint)](defense/DeepAoANet_results.pptx) · [Offline PDF](defense/DeepAoANet_results.pdf)
 
-## ASU Campus and project conclusion
+## Earlier transfer test with frozen weights
 
 FC achieved 47.69% within 2.5° on the full Figure 9 reconstruction. On matched zero-offset frames, accuracy fell from 82.71% on familiar recordings to 12.41% on unseen recordings and 8.01% on unseen sessions. The added-noise sweep also showed a sharp dependence on the training noise ratio.
 

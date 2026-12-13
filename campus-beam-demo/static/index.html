@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Campus Beam Lab</title><link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <header class="masthead"><div><span class="eyebrow">ASU CAMPUS · DEEPMIMO</span><h1>Find the direction. Aim the beam.</h1></div><div class="experiment">3.5 GHz <span> / </span> 4-element array <span> / </span> 0 dB SNR</div></header>
+  <nav class="mode-bar" aria-label="Demo mode"><div class="segments" role="group" aria-label="Mode"><button data-mode="experiment" aria-pressed="true">Experiment</button><button data-mode="live" aria-pressed="false">Live tracking</button></div><span id="mode-description">Saved campus predictions</span></nav>
+  <main>
+    <section class="scene-panel" aria-label="3D beam steering">
+      <div class="scene-heading"><div><h2>Campus beam steering</h2><p id="scene-hint">Switch estimators to compare beam directions for the same phone.</p></div><div id="phone-controls" class="segments" role="group" aria-label="Selected phone"></div></div>
+      <p id="comparison" class="comparison"></p><div id="live-tools" class="live-tools" hidden><button id="add-phone">+ Ajouter un mobile</button><button id="remove-phone">Retirer la sélection</button><button id="reset-live">Réinitialiser</button></div>
+      <div id="scene"><div id="scene-error" role="alert" hidden></div><div id="phone-labels"></div></div>
+      <div class="scene-legend"><span><i class="beam-key"></i>Steered beam slice</span><span><i class="reference-key"></i>Reference direction</span><span id="distance"></span></div>
+      <p id="scene-note" class="scene-note">Actual receiver coordinates · heights ×4 and phones enlarged · elevation supplied by geometry</p>
+    </section>
+    <aside class="results-panel">
+      <div class="control-group estimators"><label>Estimator</label><div class="segments" role="group" aria-label="Estimator"><button data-method="music" aria-pressed="true">MUSIC<strong></strong></button><button data-method="fc" aria-pressed="false">DeepAoANet<strong></strong></button><button data-method="hybrid" aria-pressed="false">Hybrid<strong></strong></button></div></div>
+      <div class="control-group"><label>Channel</label><div class="segments" role="group" aria-label="Channel"><button data-channel="direct only" aria-pressed="false">Direct only</button><button data-channel="multipath" aria-pressed="true">Multipath</button></div></div>
+      <div class="result-heading"><span id="receiver-id" class="eyebrow"></span><h2 id="result-title">Loading verified results…</h2></div>
+      <div class="metrics"><div><span id="angle-label">Estimated angle</span><strong id="estimate">—</strong></div><div><span>Pointing error</span><strong id="error">—</strong></div><div><span>Gain loss at phone</span><strong id="loss">—</strong></div></div>
+      <div id="link-budget" hidden>
+        <div>Received power<strong id="rx-power">—</strong></div>
+        <div>Downlink SNR<strong id="snr">—</strong></div>
+      </div>
+      <div id="live-distance"  class="live-distance" hidden></div>
+      <div class="gain"><div><span>Gain retained vs. ideal steering</span><strong id="retained">—</strong></div><div class="gain-track"><div id="gain-fill"></div></div><p id="interpretation"></p></div>
+      <div class="chart-heading"><h3>MUSIC spectrum</h3><span id="reference-label"></span></div><canvas id="spectrum" role="img" aria-label="Saved MUSIC spectrum, reference angle and selected estimate"></canvas>
+      <div id="live-explanation" hidden><h3>Live signal model</h3><p>Each phone sends a separate simulated pilot. Multipath adds one coherent reflection. All three estimators use the same array response.</p><p>Links drop below 5 dB and reconnect at 6 dB. When disconnected, readings show the predicted downlink for a probe beam.</p><p>19 dBm per link · 20 MHz · 7 dB noise figure · 2 dB system loss · path-loss exponent 2.7. The 3.5 GHz model includes panel attenuation and coherent reflection in multipath.</p><p class="keyboard-hint">Keyboard: focus a phone label and use arrow keys to move 5 m. Hold Shift for 25 m.</p></div>
+      <p class="chart-note">Archived MUSIC spectrum · shaded band ±2.5° · marker shows selected estimate</p>
+      <details><summary>Array pattern & experiment details</summary><canvas id="pattern" role="img" aria-label="Transmit array factor versus equivalent array angle"></canvas><p>Gain loss is the ideal four-element array response toward the LoS reference, relative to perfectly aligned steering. It excludes path loss and coherent multipath link power.</p><p>The beam is an illustrated slice at known elevation. A linear array estimates one direction cosine. Phone positions are fixed, and The three estimates use seed 20261201. DeepAoANet uses the retrained, normalized FC model. Hybrid corrects MUSIC using array features and FC predictions.</p><p>Spacing 0.579072 λ · isotropic elements · reciprocal narrowband model. Beam shading indicates the calculated slice response; it is not a physical range boundary.</p></details>
+    </aside>
+  </main>
+  <footer><span>Saved campus experiment + calculated transmit steering</span><span id="status" role="status">Loading local data…</span></footer>
+  <script type="module" src="app.js?v=3"></script>
+</body>
+</html>
