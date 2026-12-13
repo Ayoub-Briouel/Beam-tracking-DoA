@@ -18,7 +18,22 @@ python campus-beam-demo/app.py
 Open [Campus Beam Lab](http://127.0.0.1:8010/) in a WebGL browser. The demo bundles Three.js and the trained inference files. On Windows you can also double-click `campus-beam-demo/start.cmd`.
 
 - **Experiment** replays three fixed campus receivers at 0 dB. Select Phone 3 and switch from direct to multipath. MUSIC moves from −37° to −34° while the reference stays at −37.41°. Hybrid estimates −36.07° in multipath.
-- **Live tracking** simulates independent pilot signals for up to four draggable phones. Press 1 for MUSIC, 2 for normalized DeepAoANet or 3 for Hybrid. The simulated downlink drops below 5 dB SNR and reconnects at 6 dB within the service sector.
+- **Live tracking** simulates independent pilot signals for up to four draggable phones. Press 1 for MUSIC, 2 for normalized DeepAoANet or 3 for Hybrid. The phones share one downlink channel.
+
+## Multi-user interference and SINR
+
+In **Live tracking**, select **MUSIC** and **Multipath**. Drag Phone 2 toward Phone 1 until both have nearly the same bearing from the antenna. Then move Phone 2 back. The selected phone shows the strongest interfering beam and the loss in signal quality.
+
+| Browser test | Phone 1 SINR | Phone 2 SINR | Connected |
+| --- | ---: | ---: | ---: |
+| Starting positions | 8.9 dB | 6.7 dB | 2/2 |
+| Nearly aligned (−20.5° and −18.7°) | −0.3 dB | −0.3 dB | 0/2 |
+| Separated again | 9.0 dB | 6.7 dB | 2/2 |
+| Phone 2 removed | 10.7 dB | — | 1/1 |
+
+When the beams overlapped, Phone 2 received its own signal at −83.0 dBm and interference from Phone 1’s beam at −83.1 dBm. Its signal-to-noise ratio (SNR) was about 11 dB. Including interference reduced its signal-to-interference-plus-noise ratio (SINR) to **−0.3 dB**. Both links dropped below the 5 dB threshold. The orange beams continued transmitting, and the links recovered when SINR reached 6 dB.
+
+These readings come from one [simulated drag test](campus-beam-demo/README.md#live-tracking). Exact values depend on phone positions. With one active beam, SINR equals SNR.
 
 ## Campus results with reflections
 

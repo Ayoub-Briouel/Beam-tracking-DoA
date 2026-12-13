@@ -1,6 +1,6 @@
 import { createEstimator } from './estimate.mjs?v=3';
 import * as THREE from './vendor/three.module.js';
-import { COVERAGE, linkBudget, liveMetrics, newLivePhone, sectorPoints } from './live.mjs?v=3';
+import { COVERAGE, evaluateDownlinks, liveMetrics, newLivePhone, sectorPoints } from './live.mjs?v=4';
 
 let estimateLive;
 
@@ -217,12 +217,26 @@ function resize() {
 function renderScene() {
   if (!renderer) return;
   renderer.render(scene, camera);
+  const occupied = [];
   for (const { group, label } of phoneModels.values()) {
     const projected = group.position.clone().project(camera);
     const halfLabel = label.offsetWidth / 2 + 8;
     const screenX = (projected.x + 1) / 2 * $('scene').clientWidth;
     label.style.left = `${Math.max(halfLabel, Math.min($('scene').clientWidth - halfLabel, screenX))}px`;
-    label.style.top = `${Math.max(4, Math.min($('scene').clientHeight - 30, (1 - projected.y) / 2 * $('scene').clientHeight + 9))}px`;
+    const x = parseFloat(label.style.left);
+    const height = label.offsetHeight + 3;
+    const bottom = $('scene').clientHeight - height;
+    let top = Math.max(4, Math.min(bottom, (1 - projected.y) / 2 * $('scene').clientHeight + 9));
+    if (state.mode === 'live') {
+      const fits = y => y >= 0 && y <= bottom && occupied.every(box =>
+        Math.abs(x - box.x) > halfLabel + box.halfLabel || y >= box.end || y + height <= box.top);
+      for (let i = 1; !fits(top) && i <= occupied.length; i++) {
+        if (fits(top + i * height)) { top += i * height; break; }
+        if (fits(top - i * height)) { top -= i * height; break; }
+      }
+      occupied.push({ x, halfLabel, top, end: top + height });
+    }
+    label.style.top = top + 'px';
   }
 }
 
@@ -442,10 +456,10 @@ function setMode(mode) {
   $('link-budget').hidden = !live;
   $('angle-label').textContent = live ? 'Steering angle' : 'Estimated angle';
   $('mode-description').textContent = live ? 'Simulated signals · local inference' : 'Saved campus predictions';
-  $('scene-hint').textContent = live ? 'Drag a phone · 1 MUSIC · 2 DeepAoANet · 3 Hybrid · Dashed line = reference' : 'Switch estimators to compare beam directions for the same phone.';
+  $('scene-hint').textContent = live ? 'Drag two phones toward the same bearing · 1 MUSIC · 2 DeepAoANet · 3 Hybrid' : 'Switch estimators to compare beam directions for the same phone.';
   $('scene-note').textContent = live ? 'Service sector ±65° · scan ±50° · known elevation · heights ×4' : 'Actual receiver coordinates · heights ×4 and phones enlarged · elevation supplied by geometry';
   document.querySelector('.experiment').textContent = live ? '3.5 GHz / simulated array response' : '3.5 GHz / 4-element array / 0 dB SNR';
-  document.querySelector('.scene-legend span:first-child').innerHTML = `<i class="beam-key"></i>${live ? 'Active phone links' : 'Steered beam slice'}`;
+  document.querySelector('.scene-legend span:first-child').innerHTML = `<i class="beam-key"></i>${live ? 'Orange = interference outage' : 'Steered beam slice'}`;
   document.querySelector('.scene-legend span:nth-child(2)').innerHTML = `<i class="reference-key"></i>${live ? 'Ideal direct-path limit' : 'Reference direction'}`;
   document.querySelector('.result-heading').classList.remove('disconnected');
   if (scene && beamGroup) {
@@ -479,10 +493,11 @@ function updateLive() {
       item.predictions = estimateLive(metrics, state.channel === 'multipath');
       item.estimateKey = key;
     }
-    const link = linkBudget(metrics, item.predictions[state.method],
-      state.channel === 'multipath', data.geometry, item.wasConnected);
-    Object.assign(metrics, link);
     item.metrics = metrics;
+  }
+  evaluateDownlinks(livePhones, state.method, state.channel === 'multipath', data.geometry);
+  for (const item of livePhones) {
+    const metrics = item.metrics;
     if (item.wasConnected === false && metrics.connected) item.reacquired = true;
     item.wasConnected = metrics.connected;
     connectedCount += Number(metrics.connected);
@@ -495,9 +510,9 @@ function updateLive() {
       reading = document.createElement('small');
       model.label.append(reading);
     }
-    reading.textContent = metrics.connected
-      ? methodNames[state.method] + ' ' + angle(item.predictions[state.method]) : 'Link down';
-    reading.textContent += metrics.inSector ? ' · ' + number(metrics.snr, 1) + ' dB SNR' : ' · Outside sector';
+    const quality = metrics.inSector ? number(metrics.sinr, 1) + ' dB SINR' : 'Outside sector';
+    reading.textContent = metrics.connected ? quality : 'Down · ' + quality;
+    model.label.classList.toggle('interfered', metrics.blocked);
     model.label.style.setProperty('--phone-color', `#${color.toString(16).padStart(6, '0')}`);
     model.label.setAttribute('aria-pressed', String(item.id === state.phone));
     model.label.setAttribute('aria-label', `Select ${item.name}, ${metrics.connected ? 'connected' : 'disconnected'}`);
@@ -517,13 +532,15 @@ function updateLive() {
       beam.userData.reference = line([new THREE.Vector3(), new THREE.Vector3()], 0x253e38, true, beamGroup);
       liveBeams.set(item.id, beam);
     }
-    beam.visible = metrics.connected;
+    beam.visible = metrics.transmitting;
+    beam.material.color.set(metrics.blocked ? 0xcf552b : color);
+    beam.material.opacity = metrics.blocked ? 0.45 : 0.23;
     beam.userData.core.visible = metrics.connected;
     const source = new THREE.Vector3(0, data.geometry.tx[2] * heightScale, 0);
     const target = model.group.position.clone().add(new THREE.Vector3(0, 0.55, 0));
     const referenceLine = beam.userData.reference;
-    referenceLine.visible = metrics.connected && item.id === state.phone;
-    if (!metrics.connected) continue;
+    referenceLine.visible = metrics.transmitting && item.id === state.phone;
+    if (!metrics.transmitting) continue;
     if (referenceLine.visible) {
       referenceLine.geometry.setFromPoints([source, target]);
       referenceLine.geometry.computeBoundingSphere();
@@ -550,6 +567,13 @@ function updateLive() {
   const estimates = selected?.inSector ? phone.predictions : null;
   $('rx-power').textContent = selected?.inSector ? number(selected.powerDbm, 1) + ' dBm' : '—';
   $('snr').textContent = selected?.inSector ? number(selected.snr, 1) + ' dB' : '—';
+  $('sinr').textContent = estimates ? number(selected.sinr, 1) + ' dB' : '—';
+  $('interference').textContent = estimates && selected.strongest
+    ? number(selected.interference, 1) + ' dBm' : 'None';
+  const penalty = estimates ? selected.snr - selected.sinr : 0;
+  $('interference-note').textContent = !estimates ? '' : selected.strongest
+    ? 'Strongest interferer: ' + selected.strongest.name + ' · Total penalty ' + number(penalty, 1) + ' dB'
+    : 'No other active beam. SINR equals SNR.';
   $('link-budget').classList.toggle('weak', Boolean(selected && !selected.connected));
   document.querySelectorAll('[data-method]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.method === state.method));
@@ -567,11 +591,14 @@ function updateLive() {
   $('gain-fill').style.width = gain * 100 + '%';
   $('gain-fill').style.backgroundColor = loss > 3 ? '#b46a2e' : '#176c60';
   $('live-distance').textContent = selected ? 'Reference ' + angle(selected.steering) + ' · Ground range ' + number(selected.horizontal, 1) + ' m' : '';
-  $('interpretation').textContent = !phone ? 'Add a phone to begin.' : !estimates
-    ? selected.reason + '. Move back into coverage to reconnect.'
-    : Math.abs(selected.steering) > 50 ? 'Outside the ±50° training and scan range. Estimates may be unreliable.'
-    : methodNames[state.method] + ' steers all active beams. Gain is relative to ideal pointing.';
-  $('status').textContent = 'Local inference · independent simulated pilots';
+  let message = 'Separate the phones in angle to reduce beam overlap.';
+  if (!phone) message = 'Add a phone to begin.';
+  else if (!selected.inSector) message = 'Outside the ±65° service sector.';
+  else if (selected.blocked) message = 'Interference dropped the link. Separate the beams to reach 6 dB SINR.';
+  else if (!selected.connected) message = 'Weak signal. Move closer or change estimator to reach 6 dB SINR.';
+  else if (Math.abs(selected.steering) > 50) message = 'Outside the ±50° scan and training range.';
+  $('interpretation').textContent = message;
+  $('status').textContent = 'Shared downlink · independent user data';
   $('scene').dataset.activeBeams = connectedCount;
   renderScene();
 }

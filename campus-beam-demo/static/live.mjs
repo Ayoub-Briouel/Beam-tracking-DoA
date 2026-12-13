@@ -12,7 +12,7 @@ export const COVERAGE = Object.freeze({ halfAngle: 65, maxPhones: 4 });
 
 // Per-user downlink budget with fixed total power across the four elements.
 // Use the same complex channel as the estimators so reflected fields add coherently.
-export function linkBudget(metrics, estimate, multipath, geometry, previous) {
+function receivedPower(metrics, estimate, multipath, geometry) {
   const spacing = geometry.spacing_wavelengths;
   const { real, imag } = channelVector(metrics, multipath, spacing);
   const phase = 2 * Math.PI * spacing * Math.sin(radians(estimate));
@@ -25,10 +25,39 @@ export function linkBudget(metrics, estimate, multipath, geometry, previous) {
   const gainDb = 10 * Math.log10(Math.max(1e-12, (re ** 2 + im ** 2) / real.length));
   const pathLoss = lossAtMeter(geometry.frequency_ghz) +
     10 * RADIO.exponent * Math.log10(Math.max(1, metrics.distance));
-  const powerDbm = RADIO.powerDbm + gainDb - pathLoss - RADIO.lossDb - panelLoss(metrics.bearing);
-  const snr = powerDbm - noiseDbm;
-  const threshold = previous === false ? RADIO.reconnectDb : RADIO.dropDb;
-  return { powerDbm, snr, threshold, connected: metrics.inSector && snr >= threshold };
+  return RADIO.powerDbm + gainDb - pathLoss - RADIO.lossDb - panelLoss(metrics.bearing);
+}
+
+const milliwatts = dbm => 10 ** (dbm / 10);
+
+// Schedule all noise-limited viable streams together. A failed decoder still
+// sees co-channel transmissions until the streams separate or leave coverage.
+export function evaluateDownlinks(phones, method, multipath, geometry) {
+  for (const phone of phones) {
+    const m = phone.metrics;
+    m.powerDbm = receivedPower(m, phone.predictions[method], multipath, geometry);
+    m.snr = m.powerDbm - noiseDbm;
+    m.transmitting = m.inSector && m.snr >= RADIO.dropDb;
+  }
+  for (const phone of phones) {
+    const m = phone.metrics;
+    let total = 0;
+    m.strongest = null;
+    for (const other of phones) {
+      if (phone === other || !other.metrics.transmitting) continue;
+      // Evaluate the other user's weights through this receiver's channel.
+      const power = receivedPower(m, other.predictions[method], multipath, geometry);
+      total += milliwatts(power);
+      if (!m.strongest || power > m.strongest.power) {
+        m.strongest = { name: other.name, power };
+      }
+    }
+    m.interference = total ? 10 * Math.log10(total) : null;
+    m.sinr = m.snr - 10 * Math.log10(1 + total / milliwatts(noiseDbm));
+    m.threshold = phone.wasConnected === false ? RADIO.reconnectDb : RADIO.dropDb;
+    m.connected = m.transmitting && m.sinr >= m.threshold;
+    m.blocked = !m.connected && m.snr >= m.threshold && m.inSector;
+  }
 }
 
 export function liveMetrics(phone, antennaHeight) {
@@ -50,7 +79,7 @@ export function liveMetrics(phone, antennaHeight) {
 export function newLivePhone(phones) {
   const id = [1, 2, 3, 4].find(candidate => !phones.some(phone => phone.id === candidate));
   if (!id) return null;
-  const positions = [[-90, 1.5, 280], [75, 1.5, 170], [-140, 1.5, 180], [105, 1.5, 110]];
+  const positions = [[-90, 1.5, 240], [75, 1.5, 170], [-140, 1.5, 180], [105, 1.5, 110]];
   return { id, name: `Phone ${id}`, local: [...positions[id - 1]] };
 }
 
