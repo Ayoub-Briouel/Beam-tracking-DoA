@@ -1,102 +1,160 @@
-# Beam tracking with MUSIC and DeepAoANet
+# Beam Tracking and Direction of Arrival Estimation
 
-**Ayoub Briouel and Hind Oufqir**
+**Ayoub Briouel & Hind Oufqir**<br>
+Faculty of Sciences of Tétouan · Abdelmalek Essaâdi University
 
-We use four antenna elements to estimate the direction of a transmitter, then steer a beam and evaluate its pointing error. The project covers recorded LoRa signals, a ray-traced DeepMIMO campus benchmark, and an offline 3D demonstration.
+[Run the demo](#6-interactive-demo) · [Colab notebooks](#7-reproduce-the-experiments) · [Results](results/) · [Cite this work](CITATION.cff)
 
-[Run the 3D demo](campus-beam-demo/README.md) · [Campus experiments](deepmimo/adaptation/README.md) · [Colab notebook](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/deepmimo/adaptation/Campus_adaptation.ipynb) · [French progress slides](defense/progress-fr/Bilan_avancement_Ayoub_Briouel_Hind_Oufqir.pdf)
+## 1. Abstract
 
-## Run the demo
+We compare MUSIC, DeepAoANet and a learned correction of MUSIC on a four-element array. We study two questions. How accurately can we estimate the arrival angle from recorded radio signals? How does that estimate affect a simulated downlink when two users cross?
 
-From the repository root, run the following with Python 3.10 or newer.
+On the DeepMIMO campus multipath benchmark, the hybrid estimator placed **96.11%** of estimates within ±2.5° of the reference. Grid MUSIC reached **84.11%**. A correction trained without neural features also reached 96.11%, so this comparison does not establish an accuracy gain from the neural inputs alone.
 
-```sh
-python campus-beam-demo/app.py --check
-python campus-beam-demo/app.py
+![Multipath accuracy and angular error by signal-to-noise ratio](assets/figures/multipath.png)
+
+## 2. Signal processing
+
+```mermaid
+flowchart LR
+    A[KerberosSDR recordings] --> C[Array covariance]
+    B[DeepMIMO channel simulation] --> C
+    C --> D[MUSIC spectrum]
+    C --> E[DeepAoANet]
+    D --> F[Hybrid correction]
+    E --> F
+    D --> G[Direction estimate]
+    E --> G
+    F --> G
+    G --> H[Beam steering]
+    H --> I[SINR and outage]
 ```
 
-Open [Campus Beam Lab](http://127.0.0.1:8010/) in a WebGL browser. The demo bundles Three.js and the trained inference files. On Windows you can also double-click `campus-beam-demo/start.cmd`.
+For four synchronized channels we form the covariance $R = XX^H/N$ from $N$ complex samples. MUSIC scans a 1° grid using the noise subspace. The normalized fully connected network (FC) uses covariance features. On campus data, boosted trees predict the residual angle from the MUSIC peak, array features and FC outputs. We select the correction on validation data.
 
-- **Experiment** replays three fixed campus receivers at 0 dB. Select Phone 3 and switch from direct to multipath. MUSIC moves from −37° to −34° while the reference stays at −37.41°. Hybrid estimates −36.07° in multipath.
-- **Live tracking** simulates independent pilot signals for up to four draggable phones. Press 1 for MUSIC, 2 for normalized DeepAoANet or 3 for Hybrid. The phones share one downlink channel.
+## 3. Data and experimental design
 
-## Multi-user interference and SINR
+| Study | Input | Evaluation |
+| --- | --- | --- |
+| KerberosSDR | 75 LoRa recordings from five sessions | 1,249 test frames with five synthetic shifts each |
+| Two sources | 360 held-out frames | 6,300 synthetic mixtures |
+| DeepMIMO | ASU campus at 3.5 GHz, four-element linear array | 100 held-out receivers, three noise draws and −5, 0, +5 dB SNR |
+| Live tracking | Simulated pilots and a shared downlink | Two moving users, 200 time steps per trial |
 
-In **Live tracking**, select **MUSIC** and **Multipath**. Drag Phone 2 toward Phone 1 until both have nearly the same bearing from the antenna. Then move Phone 2 back. The selected phone shows the strongest interfering beam and the loss in signal quality.
+The campus split excludes the 3 m spatial blocks containing test receivers from training and validation. Each channel condition has 900 observations. Repeated noise draws share the same receiver geometry.
 
-| Browser test | Phone 1 SINR | Phone 2 SINR | Connected |
+## 4. Results
+
+### DeepMIMO · multipath
+
+| Method | Within ±2.5° | MAE | RMSE |
 | --- | ---: | ---: | ---: |
-| Starting positions | 8.9 dB | 6.7 dB | 2/2 |
-| Nearly aligned (−20.5° and −18.7°) | −0.3 dB | −0.3 dB | 0/2 |
-| Separated again | 9.0 dB | 6.7 dB | 2/2 |
-| Phone 2 removed | 10.7 dB | — | 1/1 |
-
-When the beams overlapped, Phone 2 received its own signal at −83.0 dBm and interference from Phone 1’s beam at −83.1 dBm. Its signal-to-noise ratio (SNR) was about 11 dB. Including interference reduced its signal-to-interference-plus-noise ratio (SINR) to **−0.3 dB**. Both links dropped below the 5 dB threshold. The orange beams continued transmitting, and the links recovered when SINR reached 6 dB.
-
-These readings come from one [simulated drag test](campus-beam-demo/README.md#live-tracking). Exact values depend on phone positions. With one active beam, SINR equals SNR.
-
-## Campus results with reflections
-
-The test covers 100 held-out receiver positions, three noise draws and three SNR levels (−5, 0 and +5 dB). Each method processed the same 900 multipath observations.
-
-| Method | Within ±2.5° | Mean absolute error | RMSE |
-| --- | ---: | ---: | ---: |
-| MUSIC, 1° grid | 84.11% | 1.181° | 1.580° |
+| MUSIC | 84.11% | 1.181° | 1.580° |
 | Normalized DeepAoANet FC | 74.67% | 1.956° | 2.466° |
-| Hybrid | 96.11% | 0.829° | 1.193° |
-| Learned correction without FC inputs | 96.11% | 0.836° | 1.189° |
+| Hybrid | **96.11%** | **0.829°** | 1.193° |
+| Correction without FC | **96.11%** | 0.836° | **1.189°** |
 
-The hybrid improved accuracy by 12 percentage points over grid MUSIC. Removing the neural inputs gave the same accuracy, so this experiment leaves the additional contribution of FC uncertain. [Paired predictions](deepmimo/adaptation/hybrid/paired.csv) · [Spatial uncertainty estimates](deepmimo/adaptation/hybrid/block_bootstrap.csv)
+[Direct and multipath scores](results/deepmimo/hybrid/pooled.csv) · [Paired predictions](results/deepmimo/hybrid/paired.csv) · [Spatial bootstrap](results/deepmimo/hybrid/block_bootstrap.csv)
 
-![Accuracy and angular error across three SNR levels](deepmimo/adaptation/hybrid/multipath.png)
+### KerberosSDR · single and multiple sources
 
-## Original RF study
+Across 6,245 single-source examples, mean absolute error was **3.42° for FC**, 4.12° for CNN, 4.56° for SVR and 32.60° for MUSIC. At zero synthetic shift, FC accuracy within ±2.5° fell from 82.71% on familiar recordings to 12.41% on unseen recordings and 8.01% on unseen sessions.
 
-How accurately can four antennas estimate the direction of a single LoRa transmitter? I reconstructed Figure 9 of the DeepAoANet paper using the authors’ KerberosSDR recordings. The fully connected network had the lowest average error in my run: **3.42°** across 6,245 test examples.
+![Error distribution and effect of synthetic angular shifts](assets/figures/kerberos.png)
 
-[Run the notebooks in Colab](figure9/README.md) · [Read the results](figure9/reports/Figure9_results.md) · [Download the metrics](figure9/reports/test_metrics.csv)
+FC detected two sources in 94.76% of the mixtures. It detected both and localized both within ±2.5° in only 7.38%. Detection and localization measure different outcomes.
 
-## How the experiment works
+[Single-source metrics](results/kerberos_sdr/test_metrics.csv) · [Holdouts](results/kerberos_sdr/holdout_summary.csv) · [Mixture scores](results/multi_source/metrics.csv) · [Noise sweep](results/noise_analysis/summary.csv)
 
-1. **Recordings.** The authors captured radio signals with four antennas. I used 75 recordings from five sessions. The angle in each recording’s filename gives the direction of the transmitter.
-2. **Estimation.** I split each frame into eight windows and calculated how the antenna signals varied together. I compared two neural networks, support vector regression, and the MUSIC direction-finding algorithm.
-3. **Scoring.** Each method estimated an angle for the same test examples. I measured the absolute difference between that estimate and the labeled angle, in degrees.
+## 5. Multi-user beam tracking
 
-## What I found
+With hybrid estimates and simulated multipath, regularized zero forcing (RZF) reduced outage from 34.00% to 14.75% during one crossing. All three policies used the same angle estimates. The change comes from the transmit weights.
 
-| Method | Mean absolute error |
-| --- | ---: |
-| Fully connected network (FC) | 3.42° |
-| Convolutional neural network (CNN) | 4.12° |
-| Support vector regression (SVR) | 4.56° |
-| MUSIC | 32.60° |
+| Policy | Mean SINR | Outage |
+| --- | ---: | ---: |
+| Maximum ratio transmission | 6.64 dB | 34.00% |
+| Zero forcing | 7.99 dB | 20.25% |
+| Regularized zero forcing | 8.17 dB | 14.75% |
 
-![Left: fraction of test examples within each error threshold. Right: FC accuracy at each synthetic angular shift.](figure9/reports/figure9_reconstruction_and_offset_accuracy.png)
+[All 18 crossing conditions](results/beam_tracking/crossing.csv) · [Simulation code](src/beamforming/trial.mjs)
 
-The paper reports roughly 80% of neural-network estimates within 2.5°. My FC model reached **47.69%** overall. The right panel shows why the overall number matters: FC reached 82.71% at zero angular shift and about 20% at either four-degree shift.
+## 6. Interactive demo
 
-## Two-source evaluation
+Use Python 3.10+ and a browser with WebGL. Keep the full checkout together. Python serves the model, JavaScript modules and bundled Three.js locally.
 
-I also tested the trained networks on 6,300 synthetic mixtures made from 360 held-out frames. FC correctly detected two sources in 94.76% of mixtures. It detected two and estimated both angles within 2.5° in 7.38%. [Two-source results and scoring code](two_source/README.md)
+```sh
+python demo/app.py --check
+python demo/app.py
+```
 
-## Repository guide
+Open [localhost:8010](http://127.0.0.1:8010/). On Windows, `demo/start.cmd` also starts the server.
 
-| Location | What you’ll find |
+- **Experiment** replays receivers 98924, 103273 and 120782 at 0 dB. Select Phone 3, toggle multipath and compare the three estimated directions.
+- **Live tracking** simulates up to four phones. Drag two phones toward the same bearing and watch their SINR. A link drops below 5 dB and reconnects at 6 dB. Use the crossing trial to compare precoders.
+
+## 7. Reproduce the experiments
+
+The demo needs no Python packages. For local CPU checks use Python 3.12 and run these commands from the repository root. The crossing check requires Node.js 20+.
+
+```sh
+python -m pip install -r requirements.txt
+python tests/check_music.py data/kerberos_sdr/receiver_0207_m50.npz
+python tests/check_demo.py
+python tests/check_notebooks.py
+node tests/check-crossing.mjs
+```
+
+The MUSIC fixture contains recorded covariance and spectrum data. All 331 peak bins should match. Run `python src/evaluation/score.py` to regenerate the two-source metrics.
+
+### Colab notebooks
+
+Use the standard Colab Python runtime with Google Drive mounted. Select a GPU for neural training. Download the [DeepAoANet recordings](https://aston.app.box.com/v/deepaoanet-zdai) to `MyDrive/DeepAoANet/Archive.zip` or extract the five `data_*` directories under `MyDrive/Beam_Tracking/`. The introductory viewers use extracted recordings. Steps 01–04 share `Beam_Tracking/project_runs/figure9_reconstruction_v1/`. Use a separate run directory consistently for fresh training.
+
+| Notebook | Purpose |
 | --- | --- |
-| [Colab guide](figure9/README.md) | Dataset setup, notebook order, and expected outputs |
-| [Notebooks](figure9/notebooks/) | Data preparation, training, and evaluation code |
-| [Reports](figure9/reports/) | Results, metrics CSV, and the figure in PNG and PDF |
+| [00a · Angle comparison](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/00a_compare_angles.ipynb) | Compare the first active frames at 0° and 30° in data_0107 |
+| [00b · Signal viewer](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/00b_signal_viewer.ipynb) | Inspect IQ signals across four channels |
+| [01 · Signal acquisition](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/01_signal_acquisition.ipynb) | Read ROS bags, split frames and calculate MUSIC |
+| [02 · Dataset preparation](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/02_dataset_preparation.ipynb) | Generate two-source mixtures |
+| [03 · DeepAoANet training](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/03_deepaoanet_training.ipynb) | Train FC and CNN and export checkpoints |
+| [04 · SVR baseline](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/04_svr_baseline.ipynb) | Compare four estimators |
+| [05a · Noise replay](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/05a_noise_replay.ipynb) | Replay a recording using the saved FC |
+| [05b · Noise sweep](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/05b_noise_analysis.ipynb) | Evaluate sensitivity to noise |
+| [06 · Campus adaptation](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/06_deepmimo_adaptation.ipynb) | Train and compare campus estimators |
+| [07 · Holdout verification](https://colab.research.google.com/github/Ayoub-Briouel/Beam-tracking-DoA/blob/main/notebooks/07_model_evaluation.ipynb) | Verify MUSIC and rebuild the holdout table |
 
-The recordings and original methods come from Dai et al. I reconstructed the benchmark and checked how the synthetic angular shifts affected the estimates. [Paper](https://doi.org/10.1109/ACCESS.2021.3140146) · [Authors’ code](https://github.com/zdai257/DeepAoANet)
+**Step 06** uses the FC checkpoint and scaler from step 03. Under `MyDrive/Beam_Tracking/deepmimo/`, extract [DeepMIMO](https://www.deepmimo.net/) scenario `asu_campus_3p5` into `scenarios/asu_campus_3p5/` and copy [paired_predictions.csv](data/deepmimo/paired_predictions.csv) into `multipath_benchmark_v1/`. Use the MATLAB files for TX set 1, TX 0 and RX set 0.
 
-## Recording holdouts and defense
+**Step 07** requires separate holdout predictions. From a cloned checkout in a Colab shell with Keras 3, TensorFlow and scikit-learn, run the following after step 03.
 
-The independent MUSIC check runs on CPU. The holdout guide also gives commands to rebuild the FC comparisons and score a saved checkpoint. [Verification and reproduction guide](figure9/holdouts/README.md) · [Experimental status](PROJECT_PROGRESS.md) · [File map](FILE_MAP.md)
+```sh
+RUNS=/content/drive/MyDrive/Beam_Tracking/project_runs
+python src/deepaoanet/run.py "$RUNS/figure9_reconstruction_v1" "$RUNS/fc_recording_holdout_v1"
+```
 
-[Defense slides (PowerPoint)](defense/DeepAoANet_results.pptx) · [Offline PDF](defense/DeepAoANet_results.pdf)
+## 8. Repository structure
 
-## Earlier transfer test with frozen weights
+| Directory | Contents |
+| --- | --- |
+| [notebooks](notebooks/) | Colab experiments and recording viewers |
+| [src](src/) | MUSIC, DeepAoANet, hybrid inference, precoding and scoring |
+| [data](data/) | Receiver fixture and campus reference predictions |
+| [models](models/) | Campus inference weights, scaling and preprocessing parameters |
+| [results](results/) | Metrics, predictions and experimental figures |
+| [demo](demo/) | Local server, replay inputs and 3D interface |
+| [tests](tests/) | Numerical, HTTP, notebook and crossing checks |
+| [assets](assets/figures/) | Figures used above |
 
-FC achieved 47.69% within 2.5° on the full Figure 9 reconstruction. On matched zero-offset frames, accuracy fell from 82.71% on familiar recordings to 12.41% on unseen recordings and 8.01% on unseen sessions. The added-noise sweep also showed a sharp dependence on the training noise ratio.
+## 9. Limitations
 
-In the 100-position simulated campus test at 0 dB, MUSIC reached 100% within 2.5° with a direct path and 84% with multipath. Frozen FC reached 3.0% and 6.3% respectively. Together, the measured-data and campus tests show how much this FC checkpoint’s accuracy depends on the evaluation conditions. [ASU Campus results and spectrum replay](deepmimo/README.md)
+The linear array estimates one direction cosine. The displayed elevation uses known geometry. The effective spacing of 0.579072 wavelengths reproduces the saved receiver spectrum, but the original physical calibration remains unconfirmed. The campus benchmark uses ray-traced channels, while live motion and interference use a simplified simulator. Neither measures field performance of a physical downlink.
+
+## 10. References
+
+- Z. Dai et al. [DeepAoANet: Learning Angle of Arrival From Software Defined Radios With Deep Neural Networks](https://doi.org/10.1109/ACCESS.2021.3140146), IEEE Access, 2022. [Original code and recordings](https://github.com/zdai257/DeepAOANet)
+- [DeepMIMO](https://www.deepmimo.net/) · ASU campus propagation data
+- [Three.js](https://threejs.org/) · [Bundled license](demo/static/vendor/THREE-LICENSE.txt)
+
+## 11. Authors
+
+**Ayoub Briouel** and **Hind Oufqir** jointly conducted this project at the Faculty of Sciences of Tétouan, Abdelmalek Essaâdi University.

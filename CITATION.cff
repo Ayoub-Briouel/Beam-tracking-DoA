@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use the code or results."
+title: "Beam Tracking and Direction of Arrival Estimation"
+type: software
+authors:
+  - family-names: Briouel
+    given-names: Ayoub
+  - family-names: Oufqir
+    given-names: Hind
+repository-code: "https://github.com/Ayoub-Briouel/Beam-tracking-DoA"
+keywords:
+  - direction of arrival
+  - beam tracking
+  - MUSIC
+  - DeepAoANet
+  - DeepMIMO
